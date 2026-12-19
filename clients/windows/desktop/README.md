@@ -43,7 +43,9 @@ shared Rust client. Run as a standard desktop user.
 The app stores preferences and optional keys in
 `%LOCALAPPDATA%\Freefall\Desktop\profile.dat` using Windows DPAPI for the
 current user. History holds the last 100 tasks, including prompts and
-answers. Saving history across launches is opt-in. Session logging is off.
+answers. Enabling history saves only future tasks. Turning it off removes
+saved tasks from the profile and keeps them visible until you quit.
+Turning it back on never saves those earlier tasks. Session logging is off.
 Settings → Privacy clears history. Removing a saved key leaves any key
 supplied through the environment available.
 
@@ -69,7 +71,8 @@ The script builds with locked Cargo and NuGet dependencies. NAudio.WinMM
 under dist. Later builds preserve that folder and print the new build path.
 
 `-Test` runs the published executable with `--smoke-test` in the staging
-directory. It renders all setup steps, each Settings tab, the panel in both
+directory. It checks encrypted history across toggle changes and reloads
+using a temporary profile. It renders all setup steps, each Settings tab, the panel in both
 themes and History, runs an offline demo through the real brain, checks its
 results and cancels a second request. It skips the user's profile, tray and
 hotkeys. The PNGs and report stay in build, outside the ZIP.

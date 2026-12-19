@@ -50,17 +50,34 @@ sealed class Entry
     public List<Step> Steps { get; set; } = [];
     public double Seconds { get; set; }
     public string Status { get; set; } = "Starting";
+    [JsonIgnore] public bool SessionOnly { get; set; }
     [JsonIgnore] public string Duration => TimeSpan.FromSeconds(Seconds).ToString(@"m\:ss");
 }
 
 sealed class Preferences
 {
+    // Loading an existing profile resumes its setting without treating it as a new opt-in.
+    [JsonConstructor]
+    public Preferences(bool remember = false) => this.remember = remember;
+
+    bool remember;
+    public bool Remember
+    {
+        get => remember;
+        set
+        {
+            // Each opt-in starts fresh, even if previously saved tasks are still visible.
+            if (value && !remember)
+                foreach (var entry in History) entry.SessionOnly = true;
+            remember = value;
+        }
+    }
+
     public bool Setup { get; set; }
     public bool Buddy { get; set; } = true;
     public bool Follow { get; set; }
     public bool Pinned { get; set; }
     public bool Speak { get; set; }
-    public bool Remember { get; set; }
     public bool TalkShortcut { get; set; } = true;
     public bool AskShortcut { get; set; } = true;
     public string Theme { get; set; } = "System";
@@ -77,22 +94,25 @@ sealed class Preferences
     public bool Has(string key) => key == "" || Keys.ContainsKey(key) || !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(key));
 
     // Protect prompts, transcripts and model keys under the current Windows login.
-    static readonly string Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Freefall", "Desktop");
-    static readonly string FileName = Path.Combine(Root, "profile.dat");
-    public static Preferences Load()
+    static readonly string FileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Freefall", "Desktop", "profile.dat");
+    public static Preferences Load() => LoadFrom(FileName);
+    internal static Preferences LoadFrom(string path)
     {
-        if (!File.Exists(FileName)) return new();
-        byte[] bytes = ProtectedData.Unprotect(File.ReadAllBytes(FileName), null, DataProtectionScope.CurrentUser);
+        if (!File.Exists(path)) return new();
+        byte[] bytes = ProtectedData.Unprotect(File.ReadAllBytes(path), null, DataProtectionScope.CurrentUser);
         return JsonSerializer.Deserialize<Preferences>(bytes) ?? throw new InvalidDataException("Empty profile");
     }
     public void Save()
     {
-        if (App.Testing) return;
-        Directory.CreateDirectory(Root);
+        if (!App.Testing) SaveTo(FileName);
+    }
+    internal void SaveTo(string path)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var saved = (Preferences)MemberwiseClone();
-        if (!Remember) saved.History = [];
+        saved.History = Remember ? History.Where(entry => !entry.SessionOnly).ToList() : [];
         var data = ProtectedData.Protect(JsonSerializer.SerializeToUtf8Bytes(saved), null, DataProtectionScope.CurrentUser);
-        File.WriteAllBytes(FileName + ".new", data);
-        File.Move(FileName + ".new", FileName, true);
+        File.WriteAllBytes(path + ".new", data);
+        File.Move(path + ".new", path, true);
     }
 }

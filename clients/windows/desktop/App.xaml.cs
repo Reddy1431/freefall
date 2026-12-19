@@ -96,6 +96,7 @@ public partial class App : Application
         string report = Path.Combine(SmokeDirectory, "smoke.txt");
         try
         {
+            HistoryPersistenceTest.Run();
             var setup = new Setup(p); setup.Show();
             for (int i = 0; i < 5; i++)
             {

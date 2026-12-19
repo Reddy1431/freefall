@@ -210,7 +210,7 @@ sealed class Settings : Sheet
                 Group(Txt("Enter     Send the request", 14, "ink", true), Txt("Esc twice     Stop the current task", 14, "ink", true).Space(t: 12), Txt("Shortcuts are registered when you close Settings.", 13, "sub").Space(t: 12)); break;
             case "Privacy":
                 Group(Options.Share(p, Refresh));
-                Group(Toggle("Keep history on this PC", "Encrypt task titles, answers and timings for your Windows account. Off keeps them only until you quit.", p.Remember, x => { p.Remember = x; p.Save(); }),
+                Group(Toggle("Keep history on this PC", "Save new tasks only, encrypted for your Windows account. Turning this off clears saved history. Earlier tasks stay visible until you quit.", p.Remember, x => { p.Remember = x; p.Save(); }),
                     Pair(Txt($"{p.History.Count} tasks", 13, "sub"), Link("Clear history", () =>
                     {
                         if (MessageBox.Show("Clear all task history?", "Freefall", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)
