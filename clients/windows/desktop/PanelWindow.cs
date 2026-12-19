@@ -312,6 +312,7 @@ sealed class PanelWindow : Sheet
             var what = options.Target == "" ? "your primary display" : "only " + options.Target;
             string details = $"Share {what} and available app text with {options.Agent.Name} ({options.Model}) for this request?\n\n{Options.Hint(options.Mode)}";
             details += "\n\n" + disclosure;
+            if (options.Vendor == "chatgpt") details += "\nPlanning uses your ChatGPT plan through Codex. Usage limits apply.";
             if (voice) details += "\nVoice goes to " + options.Speech + ".";
             if (liveMode) details += "\nGemini Live will continuously receive your microphone and shared view until you stop.";
             return MessageBox.Show(this, details + "\n\nEsc twice stops the task.", "Freefall · Confirm sharing", MessageBoxButton.OKCancel, MessageBoxImage.Information, MessageBoxResult.Cancel) == MessageBoxResult.OK;
@@ -331,6 +332,7 @@ sealed class PanelWindow : Sheet
                 if (!await hold.Task || session.Stopping) return;
                 SetStatus("Starting"); Refresh();
             }
+            if (options.Vendor == "chatgpt") SetStatus("Checking Codex");
             await session.Run(options, voice, liveMode, (kind, d) =>
             {
                 string S(string key) => d.ValueKind == JsonValueKind.Object && d.TryGetProperty(key, out var v) ? v.ToString() : "";
@@ -395,6 +397,7 @@ sealed class PanelWindow : Sheet
         finally
         {
             clock.Stop(); buddy?.Close(); buddy = null; buddyLabel = null;
+            if (options.Vendor == "chatgpt" && !options.PlanReady && !voice && !liveMode) draft.Text = text;
             if (!closing) session.Dispose();
             entry.Seconds = elapsed.Elapsed.TotalSeconds;
             notice = Session.Redact(notice, p);

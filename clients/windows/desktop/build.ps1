@@ -39,6 +39,15 @@ foreach ($dep in $assets.project.frameworks.PSObject.Properties.Value.downloadDe
 if ($BrainDirectory) {
     if (!(Test-Path -LiteralPath "$BrainDirectory\python\python.exe" -PathType Leaf)) { throw 'Expected the staged brain folder' }
     Copy-Item -LiteralPath $BrainDirectory -Destination "$stage\brain" -Recurse
+    # A v0.3.0 MSI may predate native Codex trust checks. Use the provider
+    # from this checkout and replace the MSI's unchecked-hash bytecode too.
+    $python = "$stage\brain\python"
+    $providers = "$python\Lib\site-packages\freefall\providers"
+    foreach ($module in 'chatgpt.py','windows_codex.py') {
+        Copy-Item -LiteralPath "$root\src\freefall\providers\$module" -Destination $providers -Force
+        & "$python\python.exe" -I -B -m compileall -f -q --invalidation-mode unchecked-hash -s $python -p 'brain\python' "$providers\$module"
+        if ($LASTEXITCODE) { throw "Could not compile $module" }
+    }
 }
 if ($Test) {
     $report = Join-Path $stage 'smoke'

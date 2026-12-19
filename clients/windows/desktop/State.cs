@@ -22,6 +22,7 @@ record Agent(string Name, string Vendor, string Model, string Key, string Detail
 {
     public static readonly Agent[] All = [
         new("Demo", "fake", "demo", "", "Practice on a simulated screen. No account needed."),
+        new("ChatGPT plan", "chatgpt", "default", "", "Use your ChatGPT plan through Codex."),
         new("Local", "ollama", "qwen3-vl:4b-instruct", "", "Use a vision model running in Ollama on this PC."),
         new("OpenRouter", "openrouter", "anthropic/claude-haiku-5.5", "OPENROUTER_API_KEY", "Choose a model through OpenRouter."),
         new("OpenAI", "openai", "gpt-6-luna", "OPENAI_API_KEY", "Use an OpenAI API key for planning or speech."),
@@ -85,6 +86,8 @@ sealed class Preferences
     public string Speech { get; set; } = "Off";
     public string Mode { get; set; } = "Dry-run";
     public string Target { get; set; } = "";
+    public string CodexPath { get; set; } = "";
+    [JsonIgnore] public bool PlanReady { get; set; }
     public Dictionary<string, string> Models { get; set; } = [];
     public Dictionary<string, string> Keys { get; set; } = [];
     public List<Entry> History { get; set; } = [];

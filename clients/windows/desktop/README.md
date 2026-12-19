@@ -15,7 +15,8 @@ app. This preview leaves the existing Start menu entry and CLI alone.
    **Ctrl + Alt + Space**. Type a request and press Enter. In Demo every
    request runs the same example. History shows the steps and timings.
 3. To use a real model, select it in Settings → Models. Local requires
-   Ollama and an installed vision model. Hosted providers need a key.
+   Ollama and an installed vision model. ChatGPT plan uses your Codex
+   sign-in. Other hosted planners use API keys.
    Check the model ID against the models available to your account.
 4. In Settings → Privacy choose one running app, or clear the app field
    for the primary display. Review the recipients before sharing. Even a
@@ -30,6 +31,31 @@ mic button and click it again to finish. The shortcut buffers up to a
 minute in memory before approval. Gemini Live streams audio and the shared
 view while active. Local speech models require a separate runtime and model
 files. The default package includes neither. Windows can read replies aloud.
+
+## Use a ChatGPT plan
+
+1. Select **ChatGPT plan** during setup or in **Settings → Models**.
+   The Windows preview requires the updated brain, included when using
+   the portable build below, and an OpenAI-signed Windows Codex CLI.
+2. If necessary, follow the [Windows installation guide](https://developers.openai.com/codex/windows/).
+   Choose **Check again** or **Locate CLI** to select a signed `codex.exe`.
+   The app checks common install locations, PATH and the OpenAI VS Code
+   extension. Script wrappers and unsigned executables are refused.
+3. Choose **Sign in with ChatGPT** and finish the Codex browser flow.
+   If already signed in, check that the status says **Signed in with ChatGPT**.
+   Codex manages its login. Changing the account there affects other Codex clients.
+4. Keep the model ID at `default` to use your Codex settings, or specify
+   a vision-capable Codex model available to your account. Start in Dry-run.
+   Review the selected app or display before approving each request.
+
+Freefall sends the prompt, selected view and available app text to OpenAI
+through Codex for planning. [Plan limits and workspace rules apply](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan).
+Freefall never opens Codex credential files. The Windows provider checks
+the account type, uses an ephemeral read-only thread and refuses API-key
+sign-ins. Only Freefall can execute the proposed commands, subject to its
+normal safety checks. Switching to another planner leaves Codex signed in.
+OpenAI transcription and Gemini Live need their own credentials and may
+incur separate charges. You can use typed requests with both turned off.
 
 ## Privacy and scope
 
@@ -50,7 +76,7 @@ Settings → Privacy clears history. Removing a saved key leaves any key
 supplied through the environment available.
 
 This is a Windows implementation of the macOS panel and companion windows.
-It uses Windows shortcuts and speech. Mac-specific sign-in, screen drawing,
+It uses Windows shortcuts and speech. Screen drawing,
 the full local speech installer and automatic updates are outside this preview.
 
 ## Build and test on Windows x64
@@ -62,9 +88,11 @@ Install the repository's Rust toolchain, Windows build tools and the .NET
 .\clients\windows\desktop\build.ps1 -Test
 ```
 
-To include the brain in the ZIP, pass `-BrainDirectory` pointing to the
+For ChatGPT support with the original v0.3.0 MSI, include the updated brain
+in the ZIP. Pass `-BrainDirectory` pointing to the
 clean `brain` directory produced by the Windows MSI build, for example
 `clients\windows\packaging\out\stage\brain`. Only use trusted build output.
+The script refreshes both Codex provider modules in the staged copy.
 The script builds with locked Cargo and NuGet dependencies. NAudio.WinMM
 2.2.1 supplies PCM input and playback. The unsigned ZIP is written to
 `dist\Freefall-Windows.zip`. The first build also leaves an extracted copy

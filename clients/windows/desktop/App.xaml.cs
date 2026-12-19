@@ -111,6 +111,10 @@ public partial class App : Application
                 prefs.Page(pane); await Task.Delay(60); Shot((FrameworkElement)prefs.Content, pane);
             }
             p.Vendor = "openai"; prefs.Page("Models"); await Task.Delay(60); Shot((FrameworkElement)prefs.Content, "provider");
+            p.Vendor = "chatgpt"; prefs.Page("Models"); await Task.Delay(100);
+            if (p.Model != "chatgpt:default" || p.Agent.Key != "" || p.PlanReady)
+                throw new Exception("ChatGPT must use Codex and require a verified account");
+            Shot((FrameworkElement)prefs.Content, "chatgpt");
             p.Vendor = "fake"; prefs.Close();
             var demo = panel.Run("Show me a dry run");
             await Task.Delay(100);

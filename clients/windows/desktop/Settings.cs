@@ -32,6 +32,7 @@ static class Options
             grid.Children.Add(Box(btn, "none", 0, 9, on ? "orange" : "line").Space(0, 0, 8, 8));
         }
         var pane = Col(grid);
+        if (p.Vendor == "chatgpt") pane.Children.Add(new ChatGPTPlan(p));
         if (!p.Demo)
         {
             var vendor = p.Vendor;
@@ -41,11 +42,11 @@ static class Options
                 if (field.Text.Trim() == "") p.Models.Remove(vendor);
                 else p.Models[vendor] = field.Text.Trim();
             };
-            pane.Children.Add(Txt("Model ID", 13, "sub", true).Space(t: 5, b: 5));
+            pane.Children.Add(Txt(vendor == "chatgpt" ? "Codex model · default uses your Codex settings" : "Model ID", 13, "sub", true).Space(t: 5, b: 5));
             pane.Children.Add(field);
         }
         if (p.Agent.Key != "") pane.Children.Add(Key(p, p.Agent));
-        pane.Children.Add(Txt(p.Agent.Detail, 13, "sub").Space(t: 8));
+        if (p.Vendor != "chatgpt") pane.Children.Add(Txt(p.Agent.Detail, 13, "sub").Space(t: 8));
         return pane;
     }
 

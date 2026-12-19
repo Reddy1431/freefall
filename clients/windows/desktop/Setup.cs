@@ -34,6 +34,11 @@ sealed class Setup : Sheet
         if (index == 0) back.Visibility = Visibility.Hidden;
         var next = ActionButton(index switch { 1 => "I understand", 4 => "Done", _ => "Continue" }, () =>
         {
+            if (index == 0 && p.Vendor == "chatgpt" && !p.PlanReady)
+            {
+                MessageBox.Show(this, "Check your Codex sign-in or choose another agent.", "ChatGPT plan");
+                return;
+            }
             if (index == 0 && !p.Has(p.Agent.Key)) { MessageBox.Show("Save an API key or choose Demo or Local.", "Choose an agent"); return; }
             if (index == 1 && !p.Demo && p.Mode == "Background" && p.Target == "") { MessageBox.Show("Choose one app for Background mode."); return; }
             if (index < 4) Page(index + 1); else Complete(false);
@@ -67,7 +72,7 @@ sealed class Setup : Sheet
             case 1:
                 Docked(Hero(p.Demo ? "Simulated screen" : p.Agent.Name + "  ·  " + (p.Target == "" ? "Primary display" : "One app")), Dock.Top);
                 Add(Box(Options.Share(p, Reload), "card", 16).Space(b: 13));
-                Card("\uE72E", p.Agent.Name + "   ·   " + p.Model, p.Demo ? "Your request stays on this device." : p.Vendor == "ollama" ? "Your request and shared view go to the local Ollama server." : "Your request, shared screen and available app text go to " + p.Agent.Name + " for planning.");
+                Card("\uE72E", p.Agent.Name + "   ·   " + p.Model, p.Demo ? "Your request stays on this device." : p.Vendor == "ollama" ? "Your request and shared view go to the local Ollama server." : "Your request, shared screen and available app text go to " + (p.Vendor == "chatgpt" ? "OpenAI through Codex" : p.Agent.Name) + " for planning.");
                 break;
             case 2:
                 Docked(Hero("You're in control"), Dock.Top);

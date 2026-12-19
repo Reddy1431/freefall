@@ -97,7 +97,7 @@ sealed class Session : IDisposable
     }
     public void Silence() => pcm?.ClearBuffer();
 
-    static ProcessStartInfo StartInfo(string path, params string[] args)
+    internal static ProcessStartInfo StartInfo(string path, params string[] args)
     {
         var info = new ProcessStartInfo(path)
         {
@@ -123,6 +123,11 @@ sealed class Session : IDisposable
         if (!File.Exists(Python)) throw new IOException("Install the Freefall Windows MSI first. The bundled Python brain was not found.");
         if (!File.Exists(Host)) throw new IOException("Keep freefall-desktop-host.exe next to Freefall.exe.");
         var token = stop.Token;
+        if (p.Vendor == "chatgpt")
+        {
+            var state = await ChatGPTPlan.Check(p, false, token);
+            if (state != "chatgpt") throw new IOException(ChatGPTPlan.Message(state) + " Open Settings → Models.");
+        }
         stop.CancelAfter(TimeSpan.FromSeconds(65));
         using var probe = new TcpListener(IPAddress.Loopback, 0);
         probe.Start();
@@ -139,6 +144,7 @@ sealed class Session : IDisposable
         start.Environment["FREEFALL_EXIT_WITH_APP"] = "1";
         start.Environment["FREEFALL_GROUNDER"] = "";
         start.Environment["FREEFALL_LOG_SESSIONS"] = "false";
+        if (p.Vendor == "chatgpt") ChatGPTPlan.Configure(start, p);
         foreach (var key in new[] { p.Agent.Key, live ? "GEMINI_API_KEY" : "", voice && p.Speech.StartsWith("openai:") ? "OPENAI_API_KEY" : "" })
             if (key.Length > 0) start.Environment[key] = p.Keys.GetValueOrDefault(key) ?? Environment.GetEnvironmentVariable(key);
         brain = Process.Start(start) ?? throw new IOException("Could not start the brain.");
